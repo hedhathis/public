@@ -5,14 +5,16 @@ Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
 
-public class MouseLoop {
+public class MouseAutomation {
     [DllImport("user32.dll")]
     public static extern bool SetCursorPos(int X, int Y);
+
+    [DllImport("user32.dll")]
+    public static extern void mouse_event(
+        uint flags, uint dx, uint dy, uint data, UIntPtr extra
+    );
 }
 "@
-
-Write-Host "Slow random mouse movement started..."
-Write-Host "Press CTRL + C to stop."
 
 $random = New-Object System.Random
 
@@ -22,24 +24,44 @@ $centerY = [System.Windows.Forms.Cursor]::Position.Y
 $x = 0.0
 $y = 0.0
 
+$nextScroll = (Get-Date).AddSeconds(30)
+
+Write-Host "Mouse movement started."
+Write-Host "Press CTRL + C to stop."
+
 while ($true) {
 
-    # Random smooth direction changes
-    $x += ($random.NextDouble() - 0.5) * 2
-    $y += ($random.NextDouble() - 0.5) * 2
+    # Slow random movement
+    $x += ($random.NextDouble() - 0.5) * 3
+    $y += ($random.NextDouble() - 0.5) * 3
 
-    # Keep movement inside a small circular area
+    # Limit movement area
     $distance = [Math]::Sqrt($x * $x + $y * $y)
 
-    if ($distance -gt 50) {
-        $x = ($x / $distance) * 50
-        $y = ($y / $distance) * 50
+    if ($distance -gt 45) {
+        $x = ($x / $distance) * 45
+        $y = ($y / $distance) * 45
     }
 
-    [MouseLoop]::SetCursorPos(
+    [MouseAutomation]::SetCursorPos(
         [int]($centerX + $x),
         [int]($centerY + $y)
     )
 
-    Start-Sleep -Milliseconds 100
+    # Occasional small scroll
+    if ((Get-Date) -ge $nextScroll) {
+
+        $scrollDirection = if ($random.Next(0, 2) -eq 0) { 120 } else { -120 }
+
+        [MouseAutomation]::mouse_event(
+            0x0800, 0, 0, $scrollDirection,
+            [UIntPtr]::Zero
+        )
+
+        $nextScroll = (Get-Date).AddSeconds(
+            $random.Next(25, 70)
+        )
+    }
+
+    Start-Sleep -Milliseconds 150
 }
