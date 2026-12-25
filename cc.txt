@@ -1,30 +1,26 @@
 
-Add-Type -AssemblyName System.Windows.Forms
-
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
 
-public class MouseActions {
+public class MouseMovement {
     [DllImport("user32.dll")]
     public static extern bool SetCursorPos(int X, int Y);
-
-    [DllImport("user32.dll")]
-    public static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extra);
 }
 "@
 
-Write-Host "Circular movement + clicking started"
-Write-Host "Press CTRL + C to stop"
+Write-Host "Continuous circular mouse movement started."
+Write-Host "Press CTRL + C to stop."
+
+$radius = 40
+$steps = 100
+$delay = 20
 
 while ($true) {
 
     $pos = [System.Windows.Forms.Cursor]::Position
     $centerX = $pos.X
     $centerY = $pos.Y
-
-    $radius = 40
-    $steps = 60
 
     for ($i = 0; $i -lt $steps; $i++) {
 
@@ -33,14 +29,8 @@ while ($true) {
         $x = [int]($centerX + $radius * [Math]::Cos($angle))
         $y = [int]($centerY + $radius * [Math]::Sin($angle))
 
-        [MouseActions]::SetCursorPos($x, $y)
+        [MouseMovement]::SetCursorPos($x, $y)
 
-        # Left click during movement
-        [MouseActions]::mouse_event(0x02, 0, 0, 0, [UIntPtr]::Zero)
-        [MouseActions]::mouse_event(0x04, 0, 0, 0, [UIntPtr]::Zero)
-
-        Start-Sleep -Milliseconds 100
+        Start-Sleep -Milliseconds $delay
     }
-
-    Start-Sleep -Seconds 60
 }
