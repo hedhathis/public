@@ -1,36 +1,35 @@
 
+Add-Type -AssemblyName System.Windows.Forms
+
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
 
-public class MouseMovement {
+public class MouseLoop {
     [DllImport("user32.dll")]
     public static extern bool SetCursorPos(int X, int Y);
 }
 "@
 
-Write-Host "Continuous circular mouse movement started."
-Write-Host "Press CTRL + C to stop."
+Write-Host "Continuous mouse loop started - CTRL+C to stop"
 
-$radius = 40
-$steps = 100
-$delay = 20
+$radius = 35
+$angle = 0
+$centerX = [System.Windows.Forms.Cursor]::Position.X
+$centerY = [System.Windows.Forms.Cursor]::Position.Y
 
 while ($true) {
 
-    $pos = [System.Windows.Forms.Cursor]::Position
-    $centerX = $pos.X
-    $centerY = $pos.Y
+    $x = [int]($centerX + $radius * [Math]::Cos($angle))
+    $y = [int]($centerY + $radius * [Math]::Sin($angle))
 
-    for ($i = 0; $i -lt $steps; $i++) {
+    [MouseLoop]::SetCursorPos($x, $y)
 
-        $angle = 2 * [Math]::PI * $i / $steps
+    $angle += 0.08
 
-        $x = [int]($centerX + $radius * [Math]::Cos($angle))
-        $y = [int]($centerY + $radius * [Math]::Sin($angle))
-
-        [MouseMovement]::SetCursorPos($x, $y)
-
-        Start-Sleep -Milliseconds $delay
+    if ($angle -ge (2 * [Math]::PI)) {
+        $angle = 0
     }
+
+    Start-Sleep -Milliseconds 15
 }
