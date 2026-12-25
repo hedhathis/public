@@ -11,25 +11,35 @@ public class MouseLoop {
 }
 "@
 
-Write-Host "Continuous mouse loop started - CTRL+C to stop"
+Write-Host "Slow random mouse movement started..."
+Write-Host "Press CTRL + C to stop."
 
-$radius = 35
-$angle = 0
+$random = New-Object System.Random
+
 $centerX = [System.Windows.Forms.Cursor]::Position.X
 $centerY = [System.Windows.Forms.Cursor]::Position.Y
 
+$x = 0.0
+$y = 0.0
+
 while ($true) {
 
-    $x = [int]($centerX + $radius * [Math]::Cos($angle))
-    $y = [int]($centerY + $radius * [Math]::Sin($angle))
+    # Random smooth direction changes
+    $x += ($random.NextDouble() - 0.5) * 2
+    $y += ($random.NextDouble() - 0.5) * 2
 
-    [MouseLoop]::SetCursorPos($x, $y)
+    # Keep movement inside a small circular area
+    $distance = [Math]::Sqrt($x * $x + $y * $y)
 
-    $angle += 0.08
-
-    if ($angle -ge (2 * [Math]::PI)) {
-        $angle = 0
+    if ($distance -gt 50) {
+        $x = ($x / $distance) * 50
+        $y = ($y / $distance) * 50
     }
 
-    Start-Sleep -Milliseconds 15
+    [MouseLoop]::SetCursorPos(
+        [int]($centerX + $x),
+        [int]($centerY + $y)
+    )
+
+    Start-Sleep -Milliseconds 100
 }
