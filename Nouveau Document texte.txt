@@ -1,1 +1,7 @@
-cc
+Agis en tant qu'Architecte Logiciel Senior. Refactorise ce projet Angular pour adopter une architecture propre et orientée domaine. Applique strictement ces règles :
+
+Cohésion par Feature : Pour chaque fonctionnalité, crée un dossier unique qui regroupe strictement son composant UI, son service dédié, ses modèles, et ses tests. Plus de services isolés qui flottent.
+Encapsulation stricte : Un composant ne doit appeler que ses propres services ou des services d'infrastructure partagés. Supprime les couplages aberrants.
+Conventions de nommage : Utilise des noms métier explicites (ex. UserAuthService et non ServiceA1) pour refléter la responsabilité unique.
+Nettoyage et code propre (Clean Code) : Élimine le code mort, fusionne les micro-services inutiles, et garantis le principe de responsabilité unique.
+Documentation : Ajoute des commentaires explicatifs et du JSDoc sur les méthodes publiques pour faciliter la reprise par l'équipe.
